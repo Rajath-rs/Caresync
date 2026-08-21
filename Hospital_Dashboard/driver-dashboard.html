@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Driver Dashboard - CareSync</title>
+    <!-- FIXED PATH -->
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://unpkg.com/feather-icons"></script>
+    
+    <style>
+        /* Additional Driver-Specific Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f7fa;
+        }
+
+        /* Override main content for driver dashboard */
+        .main-content {
+            margin-left: 260px;
+            padding: 0;
+            background: #f5f7fa;
+            min-height: 100vh;
+            transition: margin-left 0.3s ease;
+        }
+
+        .sidebar.collapsed ~ .main-content {
+            margin-left: 70px;
+        }
+
+        /* Header Section */
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .driver-name {
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .vehicle-badge {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 6px 15px;
+            border-radius: 20px;
+            font-size: 14px;
+        }
+
+        .logout-btn {
+            padding: 8px 20px;
+            background: rgba(255, 255, 255, 0.2);
+            border: 2px solid white;
+            color: white;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.3s;
+            font-weight: 600;
+        }
+
+        .logout-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        /* Container */
+        .container {
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        /* Status Card */
+        .status-card {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .status-card h2 {
+            margin-bottom: 20px;
+            color: #333;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .status-buttons {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .status-btn {
+            flex: 1;
+            min-width: 150px;
+            padding: 15px 25px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .status-btn.available {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+        }
+
+        .status-btn.busy {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+        }
+
+        .status-btn.offline {
+            background: linear-gradient(135deg, #757F9A 0%, #D7DDE8 100%);
+            color: white;
+        }
+
+        .status-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .status-btn.active {
+            box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.5), 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Emergency Alerts */
+        .emergency-alerts {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .emergency-alerts h2 {
+            margin-bottom: 20px;
+            color: #333;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .alert-item {
+            background: #fff;
+            border-left: 4px solid #f5576c;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s;
+        }
+
+        .alert-item:hover {
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            transform: translateX(5px);
+        }
+
+        .alert-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 15px;
+        }
+
+        .alert-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .alert-badge {
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .alert-badge.critical {
+            background: #fee;
+            color: #c00;
+        }
+
+        .alert-badge.urgent {
+            background: #ffeaa7;
+            color: #856404;
+        }
+
+        .alert-info {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-bottom: 15px;
+        }
+
+        .info-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            color: #666;
+        }
+
+        .info-item i {
+            color: #667eea;
+            width: 18px;
+        }
+
+        .alert-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .btn-accept,
+        .btn-reject {
+            padding: 10px 25px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-accept {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+        }
+
+        .btn-reject {
+            background: #e0e0e0;
+            color: #666;
+        }
+
+        .btn-accept:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(17, 153, 142, 0.3);
+        }
+
+        .btn-reject:hover {
+            background: #d0d0d0;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+        }
+
+        .empty-state i {
+            font-size: 64px;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+
+        .empty-state h3 {
+            font-size: 20px;
+            margin-bottom: 10px;
+            color: #666;
+        }
+
+        .empty-state p {
+            font-size: 14px;
+        }
+
+        /* Loading Spinner */
+        .loading {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 40px;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #f0f0f0;
+            border-top-color: #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .main-content {
+                margin-left: 0;
+            }
+
+            .header {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .status-buttons {
+                flex-direction: column;
+            }
+
+            .alert-info {
+                grid-template-columns: 1fr;
+            }
+
+            .alert-actions {
+                flex-direction: column;
+            }
+
+            .btn-accept,
+            .btn-reject {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- NEW PROFESSIONAL SIDEBAR -->
+    <aside class="sidebar" id="driverSidebar">
+        <!-- Sidebar Header -->
+        <div class="sidebar-header">
+            <a href="#" class="brand-logo">
+                <div class="brand-logo-img">C</div>
+                <div class="brand-text">
+                    <span class="brand-name">CareSync</span>
+                    <span class="brand-subtitle">Driver Portal</span>
+                </div>
+            </a>
+            <button class="sidebar-toggle" id="sidebarToggle">
+                <i data-feather="menu"></i>
+            </button>
+        </div>
+
+        <!-- Navigation -->
+        <nav class="sidebar-nav">
+            <!-- Main Section -->
+            <div class="nav-section">
+                <div class="nav-section-label">Main</div>
+                <ul class="nav-list">
+                    <li class="nav-item">
+                        <a href="driver-dashboard.html" class="nav-link active">
+                            <span class="nav-icon"><i data-feather="home"></i></span>
+                            <span class="nav-text">Dashboard</span>
+                            <span class="nav-tooltip">Dashboard</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#" class="nav-link">
+                            <span class="nav-icon"><i data-feather="navigation"></i></span>
+                            <span class="nav-text">Active Trips</span>
+                            <span class="nav-badge" id="activeTripsBadge">0</span>
+                            <span class="nav-tooltip">Active Trips</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#emergency-section" class="nav-link">
+                            <span class="nav-icon"><i data-feather="alert-triangle"></i></span>
+                            <span class="nav-text">Emergency Alerts</span>
+                            <span class="nav-badge" id="emergencyAlertsBadge">0</span>
+                            <span class="nav-tooltip">Emergency Alerts</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#" class="nav-link">
+                            <span class="nav-icon"><i data-feather="clock"></i></span>
+                            <span class="nav-text">Trip History</span>
+                            <span class="nav-tooltip">Trip History</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#" class="nav-link">
+                            <span class="nav-icon"><i data-feather="map"></i></span>
+                            <span class="nav-text">Route Map</span>
+                            <span class="nav-tooltip">Route Map</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- Vehicle Section -->
+            <div class="nav-section secondary">
+                <div class="nav-section-label">Vehicle</div>
+                <ul class="nav-list">
+                    <li class="nav-item">
+                        <a href="#" class="nav-link">
+                            <span class="nav-icon"><i data-feather="truck"></i></span>
+                            <span class="nav-text">Vehicle Status</span>
+                            <span class="nav-tooltip">Vehicle Status</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#" class="nav-link">
+                            <span class="nav-icon"><i data-feather="tool"></i></span>
+                            <span class="nav-text">Maintenance</span>
+                            <span class="nav-tooltip">Maintenance</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#" class="nav-link">
+                            <span class="nav-icon"><i data-feather="droplet"></i></span>
+                            <span class="nav-text">Fuel Logs</span>
+                            <span class="nav-tooltip">Fuel Logs</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="sidebar-divider"></div>
+
+            <!-- Promo Card -->
+            <div class="sidebar-promo">
+                <div class="promo-content">
+                    <div class="promo-icon">
+                        <i data-feather="zap" style="width: 32px; height: 32px; color: white;"></i>
+                    </div>
+                    <h4 class="promo-title">Quick Response Mode</h4>
+                    <p class="promo-description">Enable for priority emergency alerts</p>
+                    <button class="promo-button">Enable Now</button>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Footer -->
+        <div class="sidebar-footer">
+            <div class="workspace-card" id="driverWorkspaceCard">
+                <div class="workspace-avatar" id="driverAvatar">D</div>
+                <div class="workspace-info">
+                    <div class="workspace-name" id="driverName">Loading...</div>
+                    <div class="workspace-role" id="vehicleNumber">AMB-XXXX</div>
+                </div>
+                <div class="workspace-dropdown">
+                    <i data-feather="chevron-down"></i>
+                </div>
+            </div>
+            
+            <!-- Logout Button -->
+            <button class="logout-btn" id="logoutBtn" aria-label="Logout">
+                <i data-feather="log-out"></i>
+                <span>Logout</span>
+            </button>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content" id="mainContent">
+        <!-- Header -->
+        <div class="header">
+            <div class="header-left">
+                <i class="fas fa-ambulance" style="font-size: 28px;"></i>
+                <div>
+                    <div class="driver-name" id="headerDriverName">Loading...</div>
+                    <div class="vehicle-badge" id="headerVehicleNumber">AMB-XXXX</div>
+                </div>
+            </div>
+            <div class="header-right">
+                <button class="logout-btn" onclick="logout()">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </button>
+            </div>
+        </div>
+
+        <!-- Container -->
+        <div class="container">
+            <!-- Status Card -->
+            <div class="status-card">
+                <h2>
+                    <i class="fas fa-signal"></i>
+                    Your Status
+                </h2>
+                <div class="status-buttons">
+                    <button class="status-btn available" onclick="updateStatus('Available')">
+                        <i class="fas fa-check-circle"></i>
+                        Available
+                    </button>
+                    <button class="status-btn busy" onclick="updateStatus('Busy')">
+                        <i class="fas fa-clock"></i>
+                        Busy
+                    </button>
+                    <button class="status-btn offline" onclick="updateStatus('Offline')">
+                        <i class="fas fa-power-off"></i>
+                        Offline
+                    </button>
+                </div>
+            </div>
+
+            <!-- Emergency Alerts -->
+            <div class="emergency-alerts" id="emergency-section">
+                <h2>
+                    <i class="fas fa-exclamation-triangle"></i>
+                    Emergency Alerts
+                </h2>
+                <div id="alertsList">
+                    <div class="loading">
+                        <div class="spinner"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Scripts -->
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+    <script src="js/firebase-config.js"></script>
+
+    <script>
+        // Initialize Feather Icons
+        feather.replace();
+
+        // Sidebar Toggle
+        const sidebar = document.getElementById('driverSidebar');
+        const sidebarToggle = document.getElementById('sidebarToggle');
+        const mainContent = document.getElementById('mainContent');
+
+        sidebarToggle.addEventListener('click', () => {
+            sidebar.classList.toggle('collapsed');
+            mainContent.style.marginLeft = sidebar.classList.contains('collapsed') ? '70px' : '260px';
+            localStorage.setItem('sidebarCollapsed', sidebar.classList.contains('collapsed'));
+            setTimeout(() => feather.replace(), 300);
+        });
+
+        // Restore sidebar state
+        window.addEventListener('DOMContentLoaded', () => {
+            const isCollapsed = localStorage.getItem('sidebarCollapsed') === 'true';
+            if (isCollapsed) {
+                sidebar.classList.add('collapsed');
+                mainContent.style.marginLeft = '70px';
+            }
+            feather.replace();
+        });
+
+        // Navigation
+        const navLinks = document.querySelectorAll('.nav-link');
+        navLinks.forEach(link => {
+            link.addEventListener('click', (e) => {
+                navLinks.forEach(l => l.classList.remove('active'));
+                e.currentTarget.classList.add('active');
+            });
+        });
+
+        // Firebase and Driver Logic
+        const db = firebase.firestore();
+        let currentDriverData = null;
+
+        // Load driver info
+        async function loadDriverInfo() {
+            try {
+                const hospitalId = sessionStorage.getItem('hospitalId');
+                const ambulanceId = sessionStorage.getItem('ambulanceId');
+                const driverName = sessionStorage.getItem('driverName');
+                const vehicleNumber = sessionStorage.getItem('vehicleNumber');
+
+                if (!hospitalId || !ambulanceId) {
+                    console.error('Missing required session data');
+                    window.location.href = 'driver-portal.html';
+                    return;
+                }
+
+                // Update header
+                document.getElementById('headerDriverName').textContent = driverName || 'Driver';
+                document.getElementById('headerVehicleNumber').textContent = vehicleNumber || 'AMB-XXXX';
+
+                // Update sidebar footer
+                document.getElementById('driverName').textContent = driverName || 'Driver';
+                document.getElementById('vehicleNumber').textContent = vehicleNumber || 'AMB-XXXX';
+                
+                const avatar = document.getElementById('driverAvatar');
+                if (driverName) {
+                    avatar.textContent = driverName.charAt(0).toUpperCase();
+                }
+
+                // Load current status
+                const ambulanceDoc = await db.collection('hospitals')
+                    .doc(hospitalId)
+                    .collection('ambulances')
+                    .doc(ambulanceId)
+                    .get();
+
+                if (ambulanceDoc.exists) {
+                    const data = ambulanceDoc.data();
+                    currentDriverData = data;
+                    updateStatusButtons(data.status || 'Offline');
+                }
+
+            } catch (error) {
+                console.error('❌ Error loading driver info:', error);
+            }
+        }
+
+        // Update status buttons
+        function updateStatusButtons(currentStatus) {
+            const buttons = document.querySelectorAll('.status-btn');
+            buttons.forEach(btn => {
+                btn.classList.remove('active');
+                if (btn.textContent.trim().includes(currentStatus)) {
+                    btn.classList.add('active');
+                }
+            });
+        }
+
+        // Load emergency alerts
+        async function loadEmergencies() {
+            try {
+                const hospitalId = sessionStorage.getItem('hospitalId');
+                const ambulanceId = sessionStorage.getItem('ambulanceId');
+
+                if (!hospitalId || !ambulanceId) {
+                    console.error('Missing hospitalId or ambulanceId');
+                    return;
+                }
+
+                console.log('📋 Loading emergencies for:', { hospitalId, ambulanceId });
+
+                const alertsList = document.getElementById('alertsList');
+
+                // Listen to emergencyAlerts collection
+                db.collection('hospitals')
+                    .doc(hospitalId)
+                    .collection('emergencyAlerts')
+                    .where('status', '==', 'pending')
+                    .orderBy('timestamp', 'desc')
+                    .onSnapshot((snapshot) => {
+                        console.log('📨 Received', snapshot.size, 'emergency alerts');
+
+                        if (snapshot.empty) {
+                            alertsList.innerHTML = `
+                                <div class="empty-state">
+                                    <i class="fas fa-check-circle"></i>
+                                    <h3>No Active Emergencies</h3>
+                                    <p>You're all caught up! No pending emergency alerts at the moment.</p>
+                                </div>
+                            `;
+                            updateBadge(0);
+                            return;
+                        }
+
+                        let html = '';
+                        snapshot.forEach((doc) => {
+                            const alert = doc.data();
+                            const alertId = doc.id;
+
+                            console.log('🚨 Alert:', alertId, alert);
+
+                            const timestamp = alert.timestamp?.toDate();
+                            const timeStr = timestamp ? timestamp.toLocaleString() : 'Unknown time';
+
+                            html += `
+                                <div class="alert-item">
+                                    <div class="alert-header">
+                                        <div>
+                                            <div class="alert-title">Emergency Alert</div>
+                                            <small style="color: #999;">${timeStr}</small>
+                                        </div>
+                                        <span class="alert-badge ${alert.severity || 'critical'}">${alert.severity || 'Critical'}</span>
+                                    </div>
+                                    <div class="alert-info">
+                                        <div class="info-item">
+                                            <i class="fas fa-user"></i>
+                                            <span>${alert.patientName || 'Unknown Patient'}</span>
+                                        </div>
+                                        <div class="info-item">
+                                            <i class="fas fa-phone"></i>
+                                            <span>${alert.patientPhone || 'No phone'}</span>
+                                        </div>
+                                        <div class="info-item">
+                                            <i class="fas fa-map-marker-alt"></i>
+                                            <span>${alert.patientLocation || 'Location not available'}</span>
+                                        </div>
+                                        <div class="info-item">
+                                            <i class="fas fa-notes-medical"></i>
+                                            <span>${alert.emergencyType || 'Medical Emergency'}</span>
+                                        </div>
+                                    </div>
+                                    ${alert.description ? `<p style="margin-top: 10px; color: #666;"><strong>Details:</strong> ${alert.description}</p>` : ''}
+                                    <div class="alert-actions">
+                                        <button class="btn-accept" onclick="acceptEmergency('${alertId}', '${alert.patientName}', '${alert.patientLocation}')">
+                                            <i class="fas fa-check"></i> Accept & Respond
+                                        </button>
+                                        <button class="btn-reject" onclick="rejectEmergency('${alertId}')">
+                                            <i class="fas fa-times"></i> Decline
+                                        </button>
+                                    </div>
+                                </div>
+                            `;
+                        });
+
+                        alertsList.innerHTML = html;
+                        updateBadge(snapshot.size);
+
+                    }, (error) => {
+                        console.error('❌ Error loading emergencies:', error);
+                        alertsList.innerHTML = `
+                            <div class="empty-state">
+                                <i class="fas fa-exclamation-triangle"></i>
+                                <h3>Error Loading Alerts</h3>
+                                <p>Unable to load emergency alerts. Please refresh the page.</p>
+                            </div>
+                        `;
+                    });
+
+            } catch (error) {
+                console.error('❌ Error in loadEmergencies:', error);
+            }
+        }
+
+        // Update badge count
+        function updateBadge(count) {
+            const badge = document.getElementById('emergencyAlertsBadge');
+            if (badge) {
+                badge.textContent = count;
+                badge.style.display = count > 0 ? 'flex' : 'none';
+            }
+        }
+
+        // Accept emergency
+        async function acceptEmergency(alertId, patientName, location) {
+            try {
+                const hospitalId = sessionStorage.getItem('hospitalId');
+                const ambulanceId = sessionStorage.getItem('ambulanceId');
+                const driverName = sessionStorage.getItem('driverName');
+                const vehicleNumber = sessionStorage.getItem('vehicleNumber');
+
+                if (!hospitalId || !alertId) {
+                    console.error('Missing required data');
+                    return;
+                }
+
+                if (!confirm(`Accept emergency for ${patientName}?\nLocation: ${location}`)) {
+                    return;
+                }
+
+                // Update alert status
+                await db.collection('hospitals')
+                    .doc(hospitalId)
+                    .collection('emergencyAlerts')
+                    .doc(alertId)
+                    .update({
+                        status: 'accepted',
+                        acceptedBy: {
+                            ambulanceId: ambulanceId,
+                            driverName: driverName,
+                            vehicleNumber: vehicleNumber
+                        },
+                        acceptedAt: firebase.firestore.FieldValue.serverTimestamp()
+                    });
+
+                // Update ambulance status
+                await updateStatus('Busy');
+
+                alert('✅ Emergency accepted! Proceed to the location.');
+                console.log('✅ Emergency accepted:', alertId);
+
+            } catch (error) {
+                console.error('❌ Error accepting emergency:', error);
+                alert('Error accepting emergency. Please try again.');
+            }
+        }
+
+        // Reject emergency
+        async function rejectEmergency(alertId) {
+            try {
+                const hospitalId = sessionStorage.getItem('hospitalId');
+
+                if (!hospitalId || !alertId) {
+                    console.error('Missing required data');
+                    return;
+                }
+
+                if (!confirm('Are you sure you want to decline this emergency?')) {
+                    return;
+                }
+
+                await db.collection('hospitals')
+                    .doc(hospitalId)
+                    .collection('emergencyAlerts')
+                    .doc(alertId)
+                    .update({
+                        status: 'declined',
+                        declinedAt: firebase.firestore.FieldValue.serverTimestamp()
+                    });
+
+                console.log('✅ Emergency declined:', alertId);
+
+            } catch (error) {
+                console.error('❌ Error declining emergency:', error);
+                alert('Error declining emergency. Please try again.');
+            }
+        }
+
+        // Update driver status
+        async function updateStatus(status) {
+            try {
+                const hospitalId = sessionStorage.getItem('hospitalId');
+                const ambulanceId = sessionStorage.getItem('ambulanceId');
+
+                if (!hospitalId || !ambulanceId) {
+                    console.error('Missing hospitalId or ambulanceId');
+                    return;
+                }
+
+                // Update status in subcollection
+                await db.collection('hospitals')
+                    .doc(hospitalId)
+                    .collection('ambulances')
+                    .doc(ambulanceId)
+                    .update({
+                        status: status,
+                        lastStatusChange: firebase.firestore.FieldValue.serverTimestamp()
+                    });
+
+                updateStatusButtons(status);
+                console.log('✅ Status updated to:', status);
+
+            } catch (error) {
+                console.error('❌ Status update error:', error);
+                alert('Error updating status. Please try again.');
+            }
+        }
+
+        // Logout
+        async function handleLogout() {
+            if (!confirm('Are you sure you want to logout?')) {
+                return;
+            }
+
+            try {
+                if (auth && typeof auth.signOut === 'function') {
+                    await auth.signOut();
+                }
+                
+                sessionStorage.clear();
+                localStorage.clear();
+                window.location.href = 'driver-portal.html';
+            } catch (error) {
+                console.error('❌ Logout error:', error);
+                alert('Error logging out. Please try again.');
+            }
+        }
+
+        // Setup logout button
+        function setupLogoutButton() {
+            const logoutBtn = document.getElementById('logoutBtn');
+            if (logoutBtn) {
+                logoutBtn.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    handleLogout();
+                });
+            }
+        }
+
+        // Initialize
+        window.addEventListener('DOMContentLoaded', () => {
+            setupLogoutButton();
+            loadDriverInfo();
+            loadEmergencies();
+        });
+    </script>
+</body>
+
+</html>
